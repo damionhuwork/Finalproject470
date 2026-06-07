@@ -1,0 +1,65 @@
+$ obj_dir/Vtb_physics.exe
+
+        GAME PHYSICS BENCHMARK: 8 Falling Objects        
+      
+Initial state:
+  pos_y = [100, 90, 80, 70, 60, 50, 40, 30]
+  vel_y = [-5, -5, -5, -5, -5, -5, -5, -5]
+  gravity = -2 per frame
+
+ 
+  SCALAR  (one object per instruction)
+ 
+  PASS  pos[0] (x1)                              = 68
+  PASS  pos[1] (x2)                              = 58
+  PASS  pos[2] (x3)                              = 48
+  PASS  pos[3] (x4)                              = 38
+  PASS  pos[4] (x5)                              = 28
+  PASS  pos[5] (x6)                              = 18
+  PASS  pos[6] (x7)                              = 8
+  PASS  pos[7] (x8)                              = 4294967294
+
+  Scalar cycles: 171
+  Instructions:  82 instructions for 8 objects ├ù 4 frames
+ 
+   SIMD    (4 objects per instruction) 
+ 
+  v0 = pos_y of objects 0-3:
+    lane0 (obj0) = 68
+    lane1 (obj1) = 58
+    lane2 (obj2) = 48
+    lane3 (obj3) = 38
+  v1 = pos_y of objects 4-7:
+    lane0 (obj4) = 28
+    lane1 (obj5) = 18
+    lane2 (obj6) = 8
+    lane3 (obj7) = 4294967294 (expected -2, shows as large unsigned)
+  PASS  SIMD obj0 pos = 68
+  PASS  SIMD obj1 pos = 58
+  PASS  SIMD obj2 pos = 48
+  PASS  SIMD obj3 pos = 38
+  PASS  SIMD obj4 pos = 28
+  PASS  SIMD obj5 pos = 18
+  PASS  SIMD obj6 pos = 8
+  PASS  SIMD obj7 pos = -2
+
+  SIMD cycles:   59
+  Instructions:  29 (incl startup NOPs)
+  Real work:     16 VADDs for 8 objects ├ù 4 frames
+
+ 
+                    COMPARISON                              
+ 
+   Scalar cycles:   171  (64 compute instructions)        
+   SIMD cycles:      59  (16 compute instructions)        
+   Speedup:        2.90x                                  
+   Instruction reduction: 4x  (64 scalar ΓåÆ 16 SIMD)      
+ 
+
+This is what happens in game engines every frame:
+Physics, particles, cloth sim   all data-parallel loops
+that SIMD accelerates the same way.
+- tb_physics.sv:397: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.048 2026-04-26
+- Verilator: $finish at 2us; walltime 0.182 s; speed 0.000 s/s
+- Verilator: cpu 0.000 s on 1 threads; allocated 5 MB
